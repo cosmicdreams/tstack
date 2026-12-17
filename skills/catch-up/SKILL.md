@@ -66,7 +66,9 @@ Label who moved each item, from evidence only:
 
 - **DROP** only on objective evidence: the change is merged on the target
   branch, the problem no longer exists there, or another branch that is merged
-  or still active covers this thread's whole goal. An abandoned branch never
+  or still active covers this thread's whole goal on the same target branch
+  (a fix on the default branch does not cover a release branch that still
+  needs it). An abandoned branch never
   replaces live work. If this thread holds commits the replacement lacks,
   name them and ask instead of dropping. Whether the work still matters enough is a
   question for the user, not a drop reason.
