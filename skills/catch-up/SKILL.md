@@ -1,70 +1,113 @@
 ---
 name: catch-up
-description: Trigger this if the user says 'catch up' or 'catch me up'.
+description: Trigger this if the user says 'catch up' about this thread's own work (its branch, PR, or task). Not for a "catch me up" summary of Jira, Slack, or out-of-office activity (twg-context-discovery).
 ---
 
 # Catch Up
 
-Get the user back into flow on an old thread with minimal cognitive load, or
-clear it out if the work is no longer needed.
+Get the user back into flow on an old thread, or settle it if the work is no
+longer needed. Judge the real state of the work from every branch that touches
+it, whoever moved it. Authorship is a label on what you find, never a reason
+for the decision.
 
-A "catch up" request authorizes closing this thread's own PRs/issues, posting
-the teammate handoff comment, rebasing with `--force-with-lease`, cleaning up
-task-started resources, and settling on Drop. Never merge or close a teammate's
-PR. Use `leaving-pr-comments` for every GitHub comment.
+Read [project context](../full-send/references/project-context.md) first.
 
-## 1. Check if the work is still needed
+A "catch up" request authorizes reading everything below, cleaning up
+resources this task started, and settling this thread. Closing PRs or issues,
+posting comments, and pushing need the user's yes first (step 6). Never merge,
+and never close someone else's PR.
 
-Fetch latest `origin` and verify against live GitHub and the current default
-branch:
+## 1. Pin down this thread's work
 
-- Was our PR already merged or closed?
-- Does the problem still exist on the default branch (not fixed, removed, or
-  obsoleted by newer architecture)?
-- Is a core teammate already further along (merged fix or further-along open
-  PR)?
-- Is it still significant enough to deserve the user's attention?
+From the thread, record its goal, ticket key (Jira or Beads), worktree,
+branch, head SHA, and PR. Fetch `origin` (and `upstream` when it exists) so
+remote branches are current.
 
-Choose **DROP** only when the evidence is clear. Choose **CONTINUE** when the
-work is still needed or when dropping is a borderline call.
+## 2. Find all related work
 
-## 2A. DROP — close, notify, clean up, settle
+Search everywhere the same work could live, not only this branch:
 
-1. **Close:** Close this thread's open PR(s) and obsolete issues we opened,
-   with a one-line reason. If closing in favor of a teammate's *open* PR, leave
-   the shared bug/feature issue open for their PR to close.
-2. **Notify:** If closed in favor of a teammate's open PR, comment on their PR
-   saying ours (link it) was closed in favor of theirs and asking them to let
-   the user know directly if theirs won't merge.
-3. **Clean up:** Stop task-started processes and resources (dev servers,
-   watchers, tunnels, preview processes, temp databases/branches) strictly by
-   recorded handle (task ID, PID after checking its command line, DB/branch
-   name) — never by port, process name, or pattern. Leave shared data,
-   unhandled items, and user-owned dirty worktree files untouched and note
-   them. In T3 Code, call `unwatch_pull_request` if watching.
-4. **Settle:** If every close and comment succeeded, call `t3_thread_organize`
-   with `settle` as your last tool call when in T3 Code, then post a brief
-   receipt. On any failure, report the blocker and leave the thread unsettled.
+- **Branches and worktrees:** `git worktree list` and local and remote branch
+  names that contain the ticket key or topic.
+- **Same change:** `git cherry` and patch IDs to find this thread's commits on
+  other branches; `git log --all -S<symbol>` or `-G<pattern>` for the same fix
+  written differently.
+- **PRs:** open, merged, and closed PRs that name the ticket or touch the same
+  files.
+- **Threads:** in T3 Code, `t3_thread_search` for the ticket key, branch, and
+  topic. Read each match to see how far it got. The search covers active
+  threads only and is not exhaustive; say so when it finds nothing.
+- **Tickets:** the Jira or Beads status of the ticket, where configured.
 
-## 2B. CONTINUE — modernize and ELI5
+## 3. Assess the real state
 
-1. **Modernize:**
-   - Check base-branch changes since divergence for conceptual conflicts
-     (changed APIs, invariants, or deleted/moved paths) — a clean rebase does
-     not prove the implementation still fits.
-   - If the goal still holds but the implementation no longer fits, stop before
-     pushing and note the smallest credible rewrite in the ELI5.
-   - Otherwise rebase onto the freshly fetched base (use a disposable worktree
-     if the active one has uncommitted user edits), verify intent with
-     `git range-diff`, run focused checks for the touched area, and push with
-     `--force-with-lease` against the pre-rebase head SHA.
-   - With no PR yet, rebase a clean local branch onto latest base and leave
-     dirty edits untouched.
-2. **ELI5:** Leave the thread unsettled and summarize in plain English so the
-   user can scan it in 15 seconds (no commit logs or diff play-by-play):
-   - **What this is:** one sentence on the problem and why it still matters.
-   - **Where it's at:** PR/issue link, what's built, rebase/rework status, and
-     live CI/review state.
-   - **What's left:** 1–3 bullets on actual blockers or remaining work.
-   - **Next step:** one concrete action or single decision, recommendation
-     first.
+For each related item, record one state: merged, complete but unmerged,
+partial, abandoned, or superseded. Check on the freshly fetched default branch
+whether the problem still exists. The furthest-along item is the real state of
+the work, wherever it lives.
+
+## 4. Attribute each advance
+
+Label who moved each item, from evidence only:
+
+- **You:** commits under the user's git identity or GitHub login, with no
+  agent trailer.
+- **Agent for you:** the user's identity plus an agent `Co-Authored-By`
+  trailer, a "Created with <model> in <harness>" line, or a T3 thread that
+  made the branch.
+- **Someone else:** another author or login. Split it the same way into the
+  person or an agent working for them.
+- **Unknown:** no clear signal. Never guess.
+
+## 5. Decide
+
+- **DROP** only on objective evidence: the change is merged on the default
+  branch, the problem no longer exists there, or another branch already covers
+  this work more completely. Whether the work still matters enough is a
+  question for the user, not a drop reason.
+- **CONTINUE** when this thread holds the furthest-along work, or the evidence
+  for dropping is borderline.
+- **CHOOSE** when two or more branches are partial and none covers the other.
+  Ask the user which to keep, recommendation first, and name anything worth
+  carrying over.
+
+## 6A. DROP: clean up and settle
+
+1. **Clean up** what this task started, strictly by recorded handle (task ID,
+   PID after checking its command line, database or branch name), never by
+   port, process name, or pattern: dev servers, watchers, tunnels, preview
+   processes. Stop the task's DDEV project with `ddev stop`; never
+   `ddev delete`. Leave shared data, worktrees, branches, and uncommitted user
+   files in place, and list them. In T3 Code, call `unwatch_pull_request` if
+   this thread watches a PR.
+2. **Ask before outward actions.** If any of this thread's PRs or issues are
+   still open, ask once with the question tool: the evidence, and the exact
+   closes and comments you propose, recommendation first. Each comment
+   (a close reason, or a note on another person's PR that ours was closed in
+   favor of theirs) goes through `leaving-pr-comments` and its worth-it gate.
+   When closing in favor of someone else's open PR, leave the shared issue
+   open for their PR to close. With nothing open, there is nothing to ask.
+3. **Settle.** When every approved action succeeded, call
+   `t3_thread_organize` with `settle` as your last tool call in T3 Code, then
+   post a brief receipt naming the work that replaces this thread. If an
+   action failed, report the blocker and leave the thread unsettled. If the
+   user rejects the drop, continue with 6B.
+
+## 6B. CONTINUE: modernize and summarize
+
+1. **Modernize** with the `modernize` skill: check base-branch changes since
+   divergence for conceptual conflicts, not only textual ones. Rebase in a
+   sibling worktree, never in the main reference checkout or one with the
+   user's uncommitted edits, then verify with `git range-diff` and focused
+   checks. If the implementation no longer fits, stop before rebasing and give
+   the smallest credible rewrite. Ask before pushing the rebased branch.
+2. **Summarize** so the user can read it in 15 seconds. Leave the thread
+   unsettled. No commit logs or diff retelling:
+   - **What this is:** one sentence on the problem and whether it still
+     matters.
+   - **Real state:** the furthest-along branch or PR, its state, and who moved
+     it, for example "fixed on `AHRIPS-723-alt`, unmerged, by an agent for you
+     (thread link), 3 days ago".
+   - **Other related work:** one line each, with its state and author label.
+   - **What's left:** one to three bullets of real blockers or work.
+   - **Next step:** one action or decision, recommendation first.

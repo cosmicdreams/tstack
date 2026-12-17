@@ -17,15 +17,16 @@ not.
 | `takeover` | "take over" | Finishes someone else's PR, branch, or agent thread, and keeps their credit. |
 | `babysit-pr` | "babysit" | Watches a PR through CI and review bots, and fixes the real findings. |
 | `modernize` | "modernize" | Rebases an old PR and decides if it should still exist. |
-| `catch-up` | "catch up" | Upstream form, not yet adapted locally: do not install it on its own. Gets you back into an old thread: drops and cleans up obsolete work, or modernizes it and summarizes where it stands. |
+| `catch-up` | "catch up" | Finds every branch, PR, and thread touching this work, says how far it really got and who moved it, then settles the thread or modernizes it and summarizes. |
 | `leaving-pr-comments` | (automatic) | Formats comments that an agent posts on your behalf. |
 
 Some skills call others. Install the ones they need too:
 
 - `full-send` uses `review-loop`, `file-pr`, and `babysit-pr`.
 - `full-stop` uses `full-send`.
+- `catch-up` uses `modernize` and `leaving-pr-comments`.
 - `takeover` uses `modernize`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
-- `file-pr`, `babysit-pr`, `modernize`, and `catch-up` use `leaving-pr-comments`.
+- `file-pr`, `babysit-pr`, and `modernize` use `leaving-pr-comments`.
 
 ## Local use
 
@@ -77,6 +78,7 @@ Files kept in local form, and why:
 | `skills/review-loop/SKILL.md` | Replaces upstream `sol-loop`: any other-family reviewer from global routing, not one fixed model. |
 | `skills/full-send/references/project-context.md` | Local only: worktrees, laptop limits, model routing, readiness, communication. |
 | `skills/full-send/references/worth-it.md` | Local only: the five-check gate before every commit after a PR exists and every outside post. |
+| `skills/catch-up/SKILL.md` | Judges the real state from all branches, worktrees, PRs, threads, and tickets, and labels who moved each (you, an agent for you, someone else, unknown). Drops only on objective evidence; asks before closing, commenting, or pushing; settles the thread on drop; rebases through `modernize`. |
 | `skills/full-stop/SKILL.md` | Upstream (`1b7c50e`) made full-stop standalone, which would drop every local rule above. Ours still reads full-send and adds upstream's WIP-on-pushback rule, narrowed so a status question is not pushback. |
 | `skills/full-send/SKILL.md`, `council`, `babysit-pr`, `file-pr`, `modernize`, `takeover`, `leaving-pr-comments` | Point at project context; `full-send` also switches `sol-loop` to `review-loop`, and council and review-loop require a rerunnable proof per finding (from pstack's interrogate). |
 | `scripts/install-local.py`, `tests/`, `AGENTS.md`, `VALIDATION.md`, `README.md`, `.gitignore` | Local installer, its tests and local documentation. |

@@ -59,3 +59,13 @@ adaptation is a separate change.
 Validation: frontmatter and relative links pass for all ten skills; the seven
 installer tests pass (the skill count now comes from source); every
 installed-only worth-it line is present in source. No live PR was exercised.
+
+## catch-up local adaptation (2026-12-17)
+
+Fixture: a throwaway repo with this thread's partial SHOP-42 branch (you), a
+complete SHOP-42 branch with an agent `Co-Authored-By` trailer, and another
+author's SHOP-50 branch on the same file. The skill's discovery commands found
+the other SHOP-42 branch by name and by `git log --all -G`, and the trailer
+and author fields gave the three labels: you, agent for you, someone else.
+T3 thread search, ticket lookup, the question step, and settling were not
+exercised live.
