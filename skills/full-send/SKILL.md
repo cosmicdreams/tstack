@@ -31,7 +31,10 @@ too.
 1. **Finish the change.** Before editing, establish a dedicated worktree on its
    own branch under the golden rule; keep the main reference checkout
    read-only. Make the smallest change that solves the goal: fix the case that
-   happened, not every case that could.
+   happened, not every case that could. Once a PR exists, including one this
+   task updates, every commit and comment must pass the gate in
+   [worth-it.md](references/worth-it.md); anything that fails it is a
+   follow-up in your report, not a commit or post.
 2. **Prove it.** Get proof for every change. See "Proof".
 3. **Get feedback.** Use the `review-loop` skill to verify the change.
 4. **File the PR** with the `file-pr` skill. Rebase onto the latest intended
@@ -39,9 +42,7 @@ too.
    Include its Verification section.
 5. **Babysit the PR** with the `babysit-pr` skill (`watch_pull_request` in T3
    Code). Fix real findings and CI failures, and prove each fix before you push
-   it. Every commit and comment after filing must pass the gate in
-   [worth-it.md](references/worth-it.md); anything that fails it is a
-   follow-up in your report, not a commit or post.
+   it.
 6. **Merge** when the merge gate passes.
 7. **Report** the PR link, the merge commit, your proof, and each decision you
    made for the user.

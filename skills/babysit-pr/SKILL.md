@@ -147,8 +147,10 @@ user, and ask before closing the PR unless closure was explicitly authorized.
 
 If nothing has changed, stay quiet rather than posting filler comments. Stop
 when the project's readiness gate passes on the latest head; a `pr-wait`
-exit 0 alone is insufficient. Merge only when the user explicitly requested it;
-otherwise report that the PR is ready. Right before a merge, run `git fetch` and
+exit 0 alone is insufficient. When full-send or full-stop called you, return
+to that skill with the current head; its gate decides the merge or handoff.
+Otherwise merge only when the user explicitly requested it, and report that
+the PR is ready when they did not. Right before a merge, run `git fetch` and
 check the PR again. Never merge when it is BEHIND or DIRTY, or when base commits
 that landed after the last green run touch this PR's files. Rebase, push, and
 wait for green again.
