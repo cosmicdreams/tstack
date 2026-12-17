@@ -25,7 +25,9 @@ context. Members on the same model ID are told apart by perspective, such as
 
 On this laptop, run members sequentially by default. Keep their initial
 contexts independent: give each the same request and artifacts, not earlier
-members' verdicts. Do not start a worker fleet. Use more concurrency only when
+members' verdicts. Verify each member's findings against the code as its
+result arrives, but do not edit files until every member finishes the round.
+Do not start a worker fleet. Use more concurrency only when
 the user requests it or global guidance provides an explicit resource limit.
 
 Follow the host's orchestration rules. In T3, call
@@ -49,7 +51,9 @@ line that shows the defect, plus the behavior the intent requires. Rerun or
 reread each proof before fixing. A finding whose proof does not reproduce is
 recorded as `dropped: not reproduced`, and the report counts dropped findings
 per member. (Adapted from pstack's interrogate, Lauren Tan, MIT.) Scores out of 10 may accompany code reviews,
-but a score is not an approval or readiness gate. Record absent scores as
+but a score is not an approval or readiness gate. Tell members to flag
+low-value or redundant tests and not to deduct for a missing permanent test on
+a narrow fix or UI polish when proof is provided. Record absent scores as
 `no score`, never invent them.
 
 Default to at most three rounds. Round one covers the full change; later
@@ -57,7 +61,9 @@ rounds cover changed code and open findings. Verify each finding yourself,
 make the smallest justified fixes, and rerun covering checks. Record accepted,
 disputed, declined, and dropped findings with evidence. Stop early when the current
 behavior diff is approved and no blocker remains. Nits do not require another
-round. Do not let repeated reviews expand scope or chase unanimity forever.
+round. Do not let repeated reviews expand scope or chase unanimity forever. Never
+add tests or helpers just to chase nits or scores; if review fixes start
+growing the PR meaningfully, stop and check with the user.
 
 If a blocker remains disputed after two replies, a member cannot finish, or
 the round budget ends, report the unresolved issue and both sides. Do not

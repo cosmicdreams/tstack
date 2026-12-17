@@ -41,8 +41,8 @@ class InstallLocalTests(unittest.TestCase):
                 self.assertFalse(old_skill.parent.exists())
                 record = next(x for x in changes if x['path'] == str(old_skill.parent))
                 self.assertEqual((Path(record['backup']) / 'SKILL.md').read_text(), 'old sol-loop')
-            self.assertEqual(len(list((home / '.claude/skills').glob('*/SKILL.md'))), 9)
-            self.assertEqual(len(list((home / '.codex/skills').glob('*/SKILL.md'))), 9)
+            self.assertEqual(len(list((home / '.claude/skills').glob('*/SKILL.md'))), len(list((SOURCE / 'skills').glob('*/SKILL.md'))))
+            self.assertEqual(len(list((home / '.codex/skills').glob('*/SKILL.md'))), len(list((SOURCE / 'skills').glob('*/SKILL.md'))))
             self.assertEqual((home / '.claude/skills/full-stop/SKILL.md').read_bytes(),
                              (SOURCE / 'skills/full-stop/SKILL.md').read_bytes())
             for host in ('.claude', '.codex'):

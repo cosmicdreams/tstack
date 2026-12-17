@@ -27,6 +27,14 @@ If the work will be squashed, preserve human author/co-author credit in the
 merge commit too, using verified identities rather than guessed emails. Model
 attribution is not a substitute for contributor credit.
 
+Before you push a takeover commit, run the gate in
+[worth-it.md](../full-send/references/worth-it.md) on it and record the
+answers. A takeover finishes the original author's approach. Replacing that
+approach (a different hook, a different default, a redesign) fails the
+"smallest" check unless a reproduction proves the original wrong, and then the
+maintainer agrees the direction before you push it. Rebases and missing
+failing tests usually pass; drive-by fixes do not.
+
 Use `modernize` to update the continuation against its intended base and
 current architecture. Rework what is necessary to finish the same goal, not
 unrelated features. Simplify the implementation without dropping intended
