@@ -89,7 +89,9 @@ Skip style unless it hides a bug. Hold to the smallest change. Flag code,
 tests, or guards the intent does not need (say delete, trim, or fold).
 Other paths, rare cases, small perf, extra compat: nits. Ask for a test only
 if you name the realistic regression and why existing checks miss it; never
-for rare edge cases or UI polish.
+for rare edge cases or UI polish. Also check existing tests that cover the
+touched code: flag any this change made redundant, obsolete, or weaker than
+the proof, and say delete, trim, or fold.
 blocker = intended case wrong. should = real bug callers will hit, in intent. nit = rest.
 Reply:
 VERDICT: APPROVE or CHANGES
@@ -102,7 +104,8 @@ A blocker or should without a proof you checked is a nit.
 ## 3. Answer findings
 
 Check each finding and severity yourself. Another path, rare case, or
-small cost is a nit, whatever label it came with. Rerun or reread each
+small cost is a nit, whatever label it came with. So is a bare "add a test"
+ask that names no realistic regression. Rerun or reread each
 blocker and should proof before fixing. A proof that does not reproduce goes
 in the ledger as `dropped: not reproduced`; report the dropped count.
 
@@ -113,6 +116,9 @@ in the ledger as `dropped: not reproduced`; report the dropped count.
   helper, or option. Fix the case that happened, and prove it. Keep a
   permanent test only if it clears the repo's testing bar.
 - Disagree: say why, with evidence (file:line, test, output).
+- Existing tests: delete or trim a test this change made redundant or
+  obsolete, in this change. A test that was already low-value before it is
+  out of scope: list it as a follow-up, not part of this diff.
 - Out of scope or nit: decline in one line. List as follow-up.
 
 Update the ledger. Re-run checks and `git diff --shortstat <base>`. If
