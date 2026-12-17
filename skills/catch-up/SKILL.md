@@ -42,28 +42,33 @@ Search everywhere the same work could live, not only this branch:
 ## 3. Assess the real state
 
 For each related item, record one state: merged, complete but unmerged,
-partial, abandoned, or superseded. Check on the freshly fetched default branch
-whether the problem still exists. The furthest-along item is the real state of
+partial, abandoned, or superseded. Check whether the problem still exists on
+the freshly fetched branch this work targets (the PR's base, or the release
+branch the ticket names), not only the default branch. The furthest-along item is the real state of
 the work, wherever it lives.
 
 ## 4. Attribute each advance
 
 Label who moved each item, from evidence only:
 
-- **You:** commits under the user's git identity or GitHub login, with no
-  agent trailer.
-- **Agent for you:** the user's identity plus an agent `Co-Authored-By`
-  trailer, a "Created with <model> in <harness>" line, or a T3 thread that
-  made the branch.
+- **Agent for you:** the user's identity plus positive evidence of an agent:
+  a `Co-Authored-By` agent trailer, a "Created with <model> in <harness>"
+  line, or a T3 or other agent thread that made the branch or its commits.
+- **You:** the user's identity plus positive evidence the user wrote it, such
+  as the user saying so. A missing agent trailer is not that evidence: agent
+  attribution is often off.
+- **You or an agent for you:** the user's identity and nothing more.
 - **Someone else:** another author or login. Split it the same way into the
   person or an agent working for them.
 - **Unknown:** no clear signal. Never guess.
 
 ## 5. Decide
 
-- **DROP** only on objective evidence: the change is merged on the default
-  branch, the problem no longer exists there, or another branch already covers
-  this work more completely. Whether the work still matters enough is a
+- **DROP** only on objective evidence: the change is merged on the target
+  branch, the problem no longer exists there, or another branch that is merged
+  or still active covers this thread's whole goal. An abandoned branch never
+  replaces live work. If this thread holds commits the replacement lacks,
+  name them and ask instead of dropping. Whether the work still matters enough is a
   question for the user, not a drop reason.
 - **CONTINUE** when this thread holds the furthest-along work, or the evidence
   for dropping is borderline.
@@ -87,7 +92,10 @@ Label who moved each item, from evidence only:
    favor of theirs) goes through `leaving-pr-comments` and its worth-it gate.
    When closing in favor of someone else's open PR, leave the shared issue
    open for their PR to close. With nothing open, there is nothing to ask.
-3. **Settle.** When every approved action succeeded, call
+3. **Settle.** If you asked in step 2, wait for the user's answer; an
+   unanswered question is not approval, so leave the thread unsettled. With
+   nothing to ask, or once the user answered and every approved action
+   succeeded, call
    `t3_thread_organize` with `settle` as your last tool call in T3 Code, then
    post a brief receipt naming the work that replaces this thread. If an
    action failed, report the blocker and leave the thread unsettled. If the
@@ -95,12 +103,15 @@ Label who moved each item, from evidence only:
 
 ## 6B. CONTINUE: modernize and summarize
 
-1. **Modernize** with the `modernize` skill: check base-branch changes since
-   divergence for conceptual conflicts, not only textual ones. Rebase in a
-   sibling worktree, never in the main reference checkout or one with the
+1. **Modernize** with the `modernize` skill's checks, with one override:
+   catch-up does not inherit modernize's push grant. Check base-branch changes
+   since divergence for conceptual conflicts, not only textual ones. Rebase in
+   a sibling worktree, never in the main reference checkout or one with the
    user's uncommitted edits, then verify with `git range-diff` and focused
    checks. If the implementation no longer fits, stop before rebasing and give
-   the smallest credible rewrite. Ask before pushing the rebased branch.
+   the smallest credible rewrite. With a PR, ask before pushing the rebased
+   branch. With no PR, rebase a clean local branch onto its target, leave
+   uncommitted edits untouched, and do not touch the remote.
 2. **Summarize** so the user can read it in 15 seconds. Leave the thread
    unsettled. No commit logs or diff retelling:
    - **What this is:** one sentence on the problem and whether it still
