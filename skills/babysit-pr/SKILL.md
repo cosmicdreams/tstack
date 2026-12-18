@@ -112,7 +112,29 @@ PR one cheap-looking fix at a time. Fix real bugs in the intended case.
 Decline the rest with a written reason, and list them as follow-ups:
 unneeded tests, guards for edge cases that do not matter, extra integration
 or compatibility, and small performance costs. Prefer the fix that deletes or
-narrows code.
+narrows code. Prove each fix, and keep a permanent test only if it clears the
+repo's testing bar. If review fixes start growing the PR meaningfully, stop
+and check with the user.
+
+## Is it worth it? (required before every commit and post)
+
+Babysitting reacts to events; it does not improve the PR. Before each commit
+or comment, answer the five checks in
+[worth-it.md](../full-send/references/worth-it.md) in writing and record them
+(handoff or ledger for commits, `<body>.gate.json` for posts):
+
+1. One problem: serves this PR's problem, not a base-branch failure, a
+   cleanup, or a second bug.
+2. Proven: a failing test, stack trace, or reproduction on the base branch.
+3. Smallest: deletes or narrows where it can; keeps the author's approach
+   unless proof says otherwise.
+4. Asked for: a failed check this PR caused, a reviewer or maintainer comment,
+   a conflict, or a branch behind its base. Your own idea is not an event.
+5. Worth the reviewer's time: the maintainer would clearly want it.
+
+Any "no" means no commit and no post. List it as a follow-up for the user.
+A pre-existing failure on the base branch (for example a stale static-analysis
+baseline) is never this PR's to fix.
 
 ## Base branch and merging
 
@@ -125,8 +147,10 @@ user, and ask before closing the PR unless closure was explicitly authorized.
 
 If nothing has changed, stay quiet rather than posting filler comments. Stop
 when the project's readiness gate passes on the latest head; a `pr-wait`
-exit 0 alone is insufficient. Merge only when the user explicitly requested it;
-otherwise report that the PR is ready. Right before a merge, run `git fetch` and
+exit 0 alone is insufficient. When full-send or full-stop called you, return
+to that skill with the current head; its gate decides the merge or handoff.
+Otherwise merge only when the user explicitly requested it, and report that
+the PR is ready when they did not. Right before a merge, run `git fetch` and
 check the PR again. Never merge when it is BEHIND or DIRTY, or when base commits
 that landed after the last green run touch this PR's files. Rebase, push, and
 wait for green again.

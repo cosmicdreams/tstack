@@ -26,6 +26,21 @@ Disable existing auto-merge and remove the PR from any merge queue before
 work begins; check again before each push. Report these changes. If you
 cannot prevent automatic merging, report the blocker before proceeding.
 
+## WIP on pushback
+
+Once the PR is open, if the user disagrees with it or asks for changes, mark
+it WIP before you investigate or edit:
+
+1. Convert it to a draft (`gh pr ready --undo`) and prefix the title with
+   `WIP:`.
+2. Confirm auto-merge is off and the PR is not in a merge queue. If it is
+   already merged or closed, stop and report that.
+3. Keep the draft and `WIP:` while you iterate, and when you hand back
+   unresolved work. Once the change is resolved and pushed, remove `WIP:` and
+   mark it ready (`gh pr ready`) so checks and bots run before the gate.
+
+A question about status or progress is not pushback: answer it and continue.
+
 ## Stop at the gate
 
 Use full-send's merge gate as the readiness check. Replace its merge and
@@ -44,4 +59,5 @@ without the user. If someone else merged it, report that instead.
 
 In T3 Code, call `unwatch_pull_request` before the handoff or a question.
 Report the PR link, final head, verdict, proof, reviewer outcome, and remaining
-risks. State whether the PR is still open and unmerged.
+risks. State whether the PR is still open and unmerged, and whether it is a
+draft or `WIP:`.

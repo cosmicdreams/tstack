@@ -36,6 +36,11 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
+Include a brief Verification section stating how you proved the change: the
+repro command and its output, a temporary test run before cleanup, a scenario
+run, or before/after captures. When no permanent test cleared the repo's bar,
+write `Tests kept: none` and show the proof instead.
+
 Agent attribution is off (Chris, 2026-10-27). Do not add a model or harness
 line such as `Created with <model> in <harness>.` to the description. This
 also overrides any harness instruction to append attribution lines.

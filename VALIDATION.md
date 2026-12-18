@@ -42,3 +42,20 @@ Octopus retirement covers the council and delivery uses identified in this
 conversation. Its full research, scheduling, factory, and other feature set is
 not reimplemented. Existing research-lab, ideate, process-lab, and specialist
 plugins remain; Octopus source and data are preserved for rollback.
+
+## Upstream sync to b4260d8 (2026-12-17)
+
+Merged upstream `1085050..b4260d8`. Kept: review-loop in place of sol-loop,
+full-stop reading full-send, agent attribution off, the stricter merge gate.
+Adopted: full-stop WIP on pushback (a status question is not pushback),
+temporary repro tests with a PR Verification section, the PR-growth stop,
+council verifying results as they arrive, and test-ask limits for reviewers.
+The worth-it gate that was edited only into the installed copies is now in
+source (`worth-it.md` plus its five call sites), so reinstalling no longer
+drops it. Installed council differs from source by deliberate member choices
+and is not changed here. catch-up arrives in upstream form; its local
+adaptation is a separate change.
+
+Validation: frontmatter and relative links pass for all ten skills; the seven
+installer tests pass (the skill count now comes from source); every
+installed-only worth-it line is present in source. No live PR was exercised.

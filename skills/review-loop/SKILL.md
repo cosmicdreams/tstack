@@ -21,7 +21,7 @@ Make the smallest justified fixes. Push back on findings with evidence.
   state/concurrency, while a blocker or should stays open with evidence. Or when
   the user asks.
 - Stop early if a round returns only nits. Declined nits and comment,
-  doc, or format-only fixes need no new round.
+  doc, format-only fixes, or deleting redundant tests need no new round.
 - One reviewer only. The reviewer must not start subagents or reviewers.
 - Keep a ledger: implementer and reviewer model IDs, then per finding id,
   severity, outcome, usage if returned. Never guess it.
@@ -86,8 +86,12 @@ Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <res
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
 Read surrounding code. Find bugs, broken callers, mismatch with intent.
 Skip style unless it hides a bug. Hold to the smallest change. Flag code,
-tests, or guards the intent does not need. Other paths, rare cases, small
-perf, extra compat: nits.
+tests, or guards the intent does not need (say delete, trim, or fold).
+Other paths, rare cases, small perf, extra compat: nits. Ask for a test only
+if you name the realistic regression and why existing checks miss it; never
+for rare edge cases or UI polish. Also check existing tests that cover the
+touched code: flag any this change made redundant, obsolete, or weaker than
+the proof, and say delete, trim, or fold.
 blocker = intended case wrong. should = real bug callers will hit, in intent. nit = rest.
 Reply:
 VERDICT: APPROVE or CHANGES
@@ -100,18 +104,26 @@ A blocker or should without a proof you checked is a nit.
 ## 3. Answer findings
 
 Check each finding and severity yourself. Another path, rare case, or
-small cost is a nit, whatever label it came with. Rerun or reread each
+small cost is a nit, whatever label it came with. So is a bare "add a test"
+ask that names no realistic regression. Rerun or reread each
 blocker and should proof before fixing. A proof that does not reproduce goes
 in the ledger as `dropped: not reproduced`; report the dropped count.
 
-- Agree: smallest fix. Prefer delete or narrow over new lock, cache,
-  helper, or option. Fix the case that happened. Add one focused test
-  that fails without the fix, if intent needs it.
+- Agree: only if the fix passes the gate in
+  [worth-it.md](../full-send/references/worth-it.md) (one problem, proven,
+  smallest, asked for, worth the reviewer's time). Record the answers in the
+  ledger. Smallest fix. Prefer delete or narrow over new lock, cache,
+  helper, or option. Fix the case that happened, and prove it. Keep a
+  permanent test only if it clears the repo's testing bar.
 - Disagree: say why, with evidence (file:line, test, output).
+- Existing tests: delete or trim a test this change made redundant or
+  obsolete, in this change. A test that was already low-value before it is
+  out of scope: list it as a follow-up, not part of this diff.
 - Out of scope or nit: decline in one line. List as follow-up.
 
 Update the ledger. Re-run checks and `git diff --shortstat <base>`. If
-review grew the diff, cut first. Do not agree just to end the loop.
+review grew the diff, cut first. If it still grew meaningfully, stop and
+check with the user before doing more. Do not agree just to end the loop.
 
 ## 4. Next round
 
