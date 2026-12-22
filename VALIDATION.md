@@ -69,3 +69,9 @@ the other SHOP-42 branch by name and by `git log --all -G`, and the trailer
 and author fields gave the three labels: you, agent for you, someone else.
 T3 thread search, ticket lookup, the question step, and settling were not
 exercised live.
+
+## One installed copy, shared by every tool (2026-12-22)
+
+The installer writes skills to `~/.claude/skills` only and links Codex and Antigravity
+to it. It leaves an installed `council` alone. The eight installer tests pass, covering
+links, backups of replaced copies, repeat runs, absent tools and the personal council.

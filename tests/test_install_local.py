@@ -36,7 +36,21 @@ class InstallLocalTests(unittest.TestCase):
             project = home / 'project'
             instructions = put('project/AGENTS.md', '# Project\n\n## Team Sprint Mode\nold\n\n## Other\nkeep\n')
             retired = [put(f'{host}/skills/sol-loop/SKILL.md', 'old sol-loop') for host in ('.claude', '.codex')]
+            personal = put('.claude/skills/council/SKILL.md', 'my council')
+            old_copy = put('.codex/skills/council/SKILL.md', 'old codex copy')
+            (home / '.gemini').mkdir()
             backup, changes = installer.install(home, project)
+            record = next(x for x in changes if x['path'] == str(old_copy.parent))
+            self.assertEqual((Path(record['backup']) / 'SKILL.md').read_text(), 'old codex copy')
+            self.assertEqual(personal.read_text(), 'my council')
+            for skill in (SOURCE / 'skills').iterdir():
+                installed = home / '.claude/skills' / skill.name
+                self.assertFalse(installed.is_symlink())
+                for host in ('.codex', '.gemini'):
+                    link = home / host / 'skills' / skill.name
+                    self.assertTrue(link.is_symlink())
+                    self.assertFalse(Path(link.readlink()).is_absolute())
+                    self.assertEqual(link.resolve(), installed)
             for old_skill in retired:
                 self.assertFalse(old_skill.parent.exists())
                 record = next(x for x in changes if x['path'] == str(old_skill.parent))
@@ -69,8 +83,17 @@ class InstallLocalTests(unittest.TestCase):
             self.assertEqual(record['symlink'], str(source))
             self.assertTrue((backup / 'manifest.json').exists())
             # Rerunning keeps utility settings and installs a complete dependency set.
-            installer.install(home, project)
+            _, again = installer.install(home, project)
             self.assertEqual(utility.read_text(), 'keep utility')
+            self.assertFalse([x for x in again if '/.codex/skills/' in x['path'] or '/.gemini/skills/' in x['path']])
+
+    def test_absent_host_is_not_created(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            installer.install(home)
+            self.assertTrue((home / '.claude/skills/council/SKILL.md').is_file())
+            self.assertFalse((home / '.codex').exists())
+            self.assertFalse((home / '.gemini').exists())
 
     def test_refuses_writing_inside_git_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -47,7 +47,10 @@ After reviewing changes and running `python3 -m unittest discover -s tests -v`,
 install locally with `python3 scripts/install-local.py`. The optional
 `--project-root <path>` updates the old Team Sprint Mode instruction block in
 an existing non-git project container. The installer refuses repository targets.
-It copies the nine skills into Claude and Codex user directories, backs up
+It installs each skill once, in `~/.claude/skills`, and links Codex
+(`~/.codex/skills`) and Antigravity (`~/.gemini/skills`) to that copy. OpenCode reads
+`~/.claude/skills` itself. An installed `council` is left alone, because its members
+are a personal choice; the source copy is used only when none is installed. It backs up
 affected files under `~/.local/state/tstack/`, and writes a manifest there.
 Claude's work profile shares the personal profile's skills directory locally.
 

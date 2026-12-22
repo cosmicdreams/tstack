@@ -2,6 +2,7 @@
 """Install the reviewed local skills and retire overlapping local entry points."""
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -11,6 +12,12 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[1]
 RETIRED = ("sprint", "retro", "improve")
+# Skills are installed once, for Claude. These hosts get links to that copy. OpenCode
+# reads ~/.claude/skills itself, and Antigravity reads ~/.gemini/skills.
+OWNER = ".claude"
+LINKED = (".codex", ".gemini")
+# Council members are a personal choice, so an installed council is never overwritten.
+PERSONAL = ("council",)
 
 
 def disable_retired_codex_plugins(text):
@@ -78,7 +85,7 @@ def install(home, project_root=None):
     # Reject known structural/configuration problems before the first write.
     guard(backup)
     guard(export)
-    for host in (".claude", ".codex"):
+    for host in (OWNER, *LINKED):
         for skill in (SOURCE / "skills").iterdir():
             guard(home / host / "skills" / skill.name)
     files = [home / host / "settings.json" for host in (".claude", ".claude-work")]
@@ -127,16 +134,28 @@ def install(home, project_root=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
 
-    for host in (".claude", ".codex"):
+    owner = home / OWNER / "skills"
+    for host in (OWNER, *(host for host in LINKED if (home / host).is_dir())):
+        folder = home / host / "skills"
+        folder.mkdir(parents=True, exist_ok=True)
+        if host != OWNER and folder.resolve() == owner.resolve():
+            continue  # The whole folder is already shared.
         for skill in sorted((SOURCE / "skills").iterdir()):
-            target = home / host / "skills" / skill.name
+            target = folder / skill.name
+            link = None if host == OWNER else os.path.relpath(owner.resolve() / skill.name, folder.resolve())
+            if link and target.is_symlink() and os.readlink(target) == link:
+                continue
+            if not link and skill.name in PERSONAL and (target / "SKILL.md").is_file():
+                continue
             save(target)
             if target.is_symlink():
                 target.unlink()
             elif target.exists():
                 shutil.rmtree(target)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(skill, target)
+            if link:
+                target.symlink_to(link, target_is_directory=True)
+            else:
+                shutil.copytree(skill, target)
         # review-loop replaces upstream sol-loop; remove it so it is not discoverable.
         retired = home / host / "skills" / "sol-loop"
         if retired.is_symlink():
