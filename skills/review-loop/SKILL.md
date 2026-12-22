@@ -51,8 +51,8 @@ missing or pre-failing checks in the brief.
 
 The reviewer must come from a different model family than every model that
 wrote the change: you, and any subagent or prior agent whose code is in the
-diff. If `gpt-6.1-sol` implemented, no GPT model reviews; if
-`claude-opus-5-5` implemented, no Claude model reviews. Record the
+diff. If a GPT model implemented, no GPT model reviews; if
+a Claude model implemented, no Claude model reviews. Record the
 implementer model IDs in the ledger first. If you cannot identify them, report
 that instead of picking a reviewer.
 
@@ -148,10 +148,9 @@ communication conventions. Where permitted, use:
 
 `Reviewed with review-loop: <N> rounds with <model-id>. Verdict: approved`.
 
-For example: `Reviewed with review-loop: 2 rounds with gpt-6.1-sol (high).
-Verdict: approved`. Only claim approval on the current behavior diff. Add
-effort only if verified. Keep the exact model ID and review ledger in the
-local handoff even when the project uses a different public description format.
+Only claim approval on the current behavior diff. Add effort only if verified.
+Keep the exact model ID and review ledger in the local handoff even when the
+project uses a different public description format.
 
 Report: rounds, exact model ID, what the review changed, diff size before/after, fixed,
 declined, and dropped (not reproduced) findings with reasons, usage if exposed (else say not), pushed or not.
